@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Real Estate Predictor</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-elements">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <h1>Real<span class="highlight">Estate</span>.AI</h1>
+                <p class="tagline">AI system that predicts real estate prices with high accuracy.</p>
+            </div>
+            <button id="theme-toggle" aria-label="Toggle Dark/Light Mode">
+                <svg id="moon-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                <svg id="sun-icon" style="display: none;" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            </button>
+        </header>
+
+        <main>
+            <div class="grid-container">
+                
+                <!-- Prediction Form Panel -->
+                <div class="glass-panel form-panel">
+                    <h2>Property Details</h2>
+                    <form id="prediction-form">
+                        
+                        <div class="input-group">
+                            <label for="location">Location</label>
+                            <select id="location" required>
+                                <option value="" disabled selected>Select neighborhood setting</option>
+                                <option value="Downtown">Downtown (Premium)</option>
+                                <option value="Urban">Urban (City Center)</option>
+                                <option value="Suburban">Suburban (Residential)</option>
+                                <option value="Rural">Rural (Countryside)</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="area">Area (sq ft)</label>
+                            <input type="number" id="area" placeholder="e.g., 2000" min="100" max="20000" required>
+                        </div>
+
+                        <div class="row">
+                            <div class="input-group half">
+                                <label for="bedrooms">Bedrooms</label>
+                                <input type="number" id="bedrooms" placeholder="e.g., 3" min="1" max="15" required>
+                            </div>
+                            <div class="input-group half">
+                                <label for="bathrooms">Bathrooms</label>
+                                <input type="number" id="bathrooms" placeholder="e.g., 2" min="1" max="10" step="1" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="predict-btn">
+                            <span class="btn-text">Generate Prediction</span>
+                            <div class="spinner" id="btn-spinner"></div>
+                        </button>
+                    </form>
+
+                    <!-- Result Section -->
+                    <div id="result-container" class="hidden">
+                        <h3>Estimated Value</h3>
+                        <div class="price-display">
+                            <span id="predicted-price">$0</span>
+                        </div>
+                        <p class="confidence-text">Predicted using XGBoost/Linear Regression Ensemble</p>
+                    </div>
+
+                    <!-- Error Alert -->
+                    <div id="error-alert" class="hidden">
+                        Please fill in all fields correctly.
+                    </div>
+                </div>
+
+                <!-- Visualization Panel -->
+                <div class="glass-panel visual-panel">
+                    <h2>Market Insights</h2>
+                    <div class="chart-container">
+                        <canvas id="featureImportanceChart"></canvas>
+                    </div>
+                    <div class="chart-container" style="margin-top: 2rem;">
+                        <canvas id="priceDistributionChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

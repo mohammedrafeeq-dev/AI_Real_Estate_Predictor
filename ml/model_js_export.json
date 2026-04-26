@@ -1,0 +1,42 @@
+{
+    "numeric_features": [
+        "Area",
+        "Bedrooms",
+        "Bathrooms"
+    ],
+    "categorical_features": [
+        "Location"
+    ],
+    "imputation_medians": {
+        "Area": 1473.0,
+        "Bedrooms": 3.0,
+        "Bathrooms": 2.0
+    },
+    "scaler_mean": [
+        1527.4015410958905,
+        2.8904109589041096,
+        1.7679794520547945
+    ],
+    "scaler_scale": [
+        524.2081378733961,
+        0.8045102966489297,
+        0.6300293749313695
+    ],
+    "categorical_mode": "Suburban",
+    "encoder_categories": [
+        "Downtown",
+        "Rural",
+        "Suburban",
+        "Urban"
+    ],
+    "intercept": 156998.4341416138,
+    "coefficients": [
+        54194.62048335468,
+        -21432.44295109615,
+        12326.150456161962,
+        -56485.31283041847,
+        34792.99394524654,
+        31037.99031654201,
+        -9345.67143136962
+    ]
+}

@@ -1,6 +1,6 @@
 <div align="center">
   <h1>🏡 AI-Powered Real Estate Price Predictor</h1>
-  <p><strong>A production-ready machine learning system predicting property valuations with high accuracy.</strong></p>
+  <p><strong>An educational home-price estimator that runs an exported linear regression model in the browser.</strong></p>
 
   <p>
     <a href="https://ai-real-estate-predictior.netlify.app" target="_blank"><img src="https://img.shields.io/badge/Live_Demo-00C7B7?style=for-the-badge&logo=netlify&logoColor=white" alt="Live Demo"></a>
@@ -12,15 +12,21 @@
 
 ## 🎯 Project Overview
 
-As an AI Engineer, I architected this end-to-end Machine Learning solution to bridge the gap between complex predictive modeling and seamless user experience. The **AI-Powered Real Estate Price Predictor** analyzes critical property features to generate accurate, real-time market valuations.
-
-This repository demonstrates my capability to build full-stack data science solutions: moving from raw data preprocessing and exploratory data analysis (EDA), through training advanced regression models (XGBoost, Random Forest), right up to deploying a highly optimized, backend-free web application.
+The **AI-Powered Real Estate Price Predictor** estimates home sale prices from floor area, bedrooms, bathrooms and location. The demo uses one **browser-side linear regression** model exported from the Python pipeline. The Python training pipeline compares it with Random Forest and XGBoost, but neither tree model runs in the demo.
 
 ### 🌟 Key Highlights
-- **Ultra-Fast & Serverless Architecture**: Machine learning model weights are extracted and mapped to Vanilla JavaScript, allowing predictions to run entirely locally in the browser. ZERO delay, 100% private, and incredibly scalable.
+- **In-Browser Predictions**: JavaScript applies the exported linear regression weights locally without a prediction server.
 - **Advanced Predictive Modeling**: Comparative evaluation between XGBoost, Random Forest, and Linear Regression to establish the statistical baseline. 
 - **Dynamic Market Insights**: Embedded, interactive charting (via Chart.js) that explains feature importance and broader market distributions.
 - **Premium User Interface**: Implemented a responsive, glassmorphic UI with dark/light mode toggles and micro-animations to create a top-tier user experience.
+
+### Browser Model Results
+
+On the repository's Ames Housing data (`ml/housing_dataset.csv`, 1,460 records), the browser predictor scored **R² 0.667**, with a **mean absolute error of $33,286** and an **RMSE of $50,523** on 292 held-out sales. This uses the same 80/20 split as `ml/train.py` (1,168 training records, `random_state=42`). It calls the actual `frontend/script.js` prediction function with its embedded weights and $50,000 price floor, before display rounding. It does not use the full-precision JSON export or a score from another model.
+
+This evaluates the function on all held-out rows, including inputs the current form cannot accept (such as half baths). The benchmark covers this historical split only; it does not measure performance in other housing markets.
+
+To reproduce from the repository root with Node.js and the Python ML dependencies installed, run `python ml/evaluate_browser.py`.
 
 ---
 
@@ -77,7 +83,7 @@ Simply visit the **[Live Demo](https://ai-real-estate-predictior.netlify.app)** 
 ### Running Locally
 To test the web application locally without running the ML pipeline:
 1. Clone this repository: `git clone https://github.com/mohammedrafeeq-dev/AI_Real_Estate_Predictor.git`
-2. Navigate to the frontend directory: `cd "AI_Real_Estate_Predictor (ML)/frontend"`
+2. Navigate to the frontend directory: `cd AI_Real_Estate_Predictor/frontend`
 3. Open `index.html` in your favorite modern browser (or use VS Code Live Server).
 
 ### Re-training the Models

@@ -327,3 +327,30 @@ input:focus, select:focus {
     height: 240px;
     width: 100%;
 }
+
+/* Source and interpretation for the two charts. */
+.visual-panel h3 {
+    margin: 1.25rem 0 0.35rem;
+    font-size: 1rem;
+}
+
+.chart-note {
+    margin: 0 0 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+}
+
+.grid-container > *, .input-group {
+    min-width: 0;
+}
+
+.input-group > input, .input-group > select {
+    width: 100%;
+}
+
+@media (max-width: 480px) {
+    .app-container { padding: 2rem 1rem; }
+    .glass-panel { padding: 1.25rem; }
+    #theme-toggle { flex: 0 0 50px; }
+    .price-display { font-size: clamp(1.75rem, 10vw, 3.5rem); }
+}

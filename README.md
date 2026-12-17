@@ -17,7 +17,7 @@ The **AI-Powered Real Estate Price Predictor** estimates home sale prices from f
 ### 🌟 Key Highlights
 - **In-Browser Predictions**: JavaScript applies the exported linear regression weights locally without a prediction server.
 - **Advanced Predictive Modeling**: Comparative evaluation between XGBoost, Random Forest, and Linear Regression to establish the statistical baseline. 
-- **Dynamic Market Insights**: Embedded, interactive charting (via Chart.js) that explains feature importance and broader market distributions.
+- **Model and data charts**: Normalized absolute coefficients from the browser model, and historical sale-price counts from the full 1,460-row Ames dataset. Neither chart measures feature importance or describes the current housing market.
 - **Premium User Interface**: Implemented a responsive, glassmorphic UI with dark/light mode toggles and micro-animations to create a top-tier user experience.
 
 ### Browser Model Results
@@ -61,7 +61,8 @@ AI_Real_Estate_Predictor/
 ├── frontend/                     # Client-side web application
 │   ├── index.html                # Main application interface
 │   ├── style.css                 # Advanced styling (Dark/Light mode)
-│   └── script.js                 # Prediction matrix logic & visualizations
+│   ├── script.js                 # Prediction logic and chart calculations
+│   └── ames-sale-prices.json     # Price column from the full Ames dataset
 │
 ├── ml/                           # Data Science & Model Training Workspace
 │   ├── housing_dataset.csv       # Dataset used for training/testing
@@ -84,14 +85,17 @@ Simply visit the **[Live Demo](https://ai-real-estate-predictior.netlify.app)** 
 To test the web application locally without running the ML pipeline:
 1. Clone this repository: `git clone https://github.com/mohammedrafeeq-dev/AI_Real_Estate_Predictor.git`
 2. Navigate to the frontend directory: `cd AI_Real_Estate_Predictor/frontend`
-3. Open `index.html` in your favorite modern browser (or use VS Code Live Server).
+3. Run `python -m http.server 8000` and open `http://localhost:8000` to serve the chart data along with the page.
 
 ### Re-training the Models
 To process the data and retrain the models:
 1. Navigate to the ML directory: `cd ml`
 2. Install dependencies: `pip install -r requirements.txt`
 3. Run the training script: `python train.py`
-4. Use the generated `model_js_export.json` to update frontend weights if data changes.
+4. Use the generated `model_js_export.json` to update frontend weights if data changes. If `housing_dataset.csv` changes, refresh the browser's price data from the repository root:
+   ```bash
+   python -c 'import csv,json; print(json.dumps([int(row["Price"]) for row in csv.DictReader(open("ml/housing_dataset.csv"))], separators=(",", ":")))' > frontend/ames-sale-prices.json
+   ```
 
 ---
 

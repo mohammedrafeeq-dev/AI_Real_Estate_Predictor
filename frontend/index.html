@@ -87,12 +87,16 @@
 
                 <!-- Visualization Panel -->
                 <div class="glass-panel visual-panel">
-                    <h2>Market Insights</h2>
+                    <h2>Model and data</h2>
+                    <h3>Normalized coefficient magnitude</h3>
+                    <p class="chart-note">Absolute coefficient divided by the largest. Numeric inputs are standardized; location levels use one-hot encoding. This is not feature importance.</p>
                     <div class="chart-container">
-                        <canvas id="featureImportanceChart"></canvas>
+                        <canvas id="coefficientChart" role="img" aria-label="Relative magnitudes of the seven coefficients in the browser model"></canvas>
                     </div>
-                    <div class="chart-container" style="margin-top: 2rem;">
-                        <canvas id="priceDistributionChart"></canvas>
+                    <h3>Ames Housing sale prices</h3>
+                    <p class="chart-note" id="sale-price-note" aria-live="polite">Loading the historical sale prices…</p>
+                    <div class="chart-container" id="sale-price-panel" hidden>
+                        <canvas id="salePriceChart" role="img" aria-label="Counts of recorded sale prices by price band in the full Ames Housing dataset used by this project"></canvas>
                     </div>
                 </div>
 

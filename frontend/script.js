@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
             sunIcon.style.display = 'none';
         }
         
-        updateChartThemes(newTheme);
+        updateChartThemes();
     });
 
     // Handle Form Submission
@@ -132,97 +132,94 @@ document.addEventListener('DOMContentLoaded', () => {
     initCharts();
 });
 
-let featureChartInstance = null;
-let distChartInstance = null;
+let coefficientChartInstance = null;
+let salePriceChartInstance = null;
 
-function initCharts() {
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const textColor = isDark ? '#94a3b8' : '#64748b';
-    const gridColor = isDark ? '#334155' : '#e2e8f0';
-
-    Chart.defaults.color = textColor;
-    Chart.defaults.font.family = "'Inter', sans-serif";
-
-    // 1. Feature Importance Chart (Bar)
-    const ctxFeature = document.getElementById('featureImportanceChart').getContext('2d');
-    featureChartInstance = new Chart(ctxFeature, {
-        type: 'bar',
-        data: {
-            labels: ['Location', 'Area (sqft)', 'Bedrooms', 'Bathrooms'],
-            datasets: [{
-                label: 'Relative Impact on Price',
-                data: [0.85, 0.90, 0.45, 0.25], // derived from standardized coefficients
-                backgroundColor: [
-                    'rgba(147, 51, 234, 0.7)',
-                    'rgba(59, 130, 246, 0.7)',
-                    'rgba(16, 185, 129, 0.7)',
-                    'rgba(245, 158, 11, 0.7)'
-                ],
-                borderRadius: 6
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { display: false },
-                title: { display: true, text: 'Feature Importance Insights' }
-            },
-            scales: {
-                y: { beginAtZero: true, grid: { color: gridColor } },
-                x: { grid: { display: false } }
-            }
-        }
-    });
-
-    // 2. Price Distribution Chart (Line/Area)
-    const ctxDist = document.getElementById('priceDistributionChart').getContext('2d');
-    
-    // Generating mock distribution data matching the training set curve
-    const labels = ["$200k", "$400k", "$600k", "$800k", "$1M", "$1.2M", "$1.4M+"];
-    const dataPts = [5, 15, 30, 45, 25, 10, 5];
-
-    distChartInstance = new Chart(ctxDist, {
-        type: 'line',
-        data: {
-            labels: labels,
-            datasets: [{
-                label: 'Properties Sold',
-                data: dataPts,
-                fill: true,
-                backgroundColor: 'rgba(59, 130, 246, 0.2)',
-                borderColor: 'rgba(59, 130, 246, 1)',
-                tension: 0.4,
-                pointRadius: 4,
-                pointBackgroundColor: '#0f172a'
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { display: false },
-                title: { display: true, text: 'Market Price Distribution' }
-            },
-            scales: {
-                y: { grid: { color: gridColor } },
-                x: { grid: { color: gridColor } }
-            }
-        }
-    });
+function chartColors() {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    return { text: dark ? '#94a3b8' : '#475569', grid: dark ? '#334155' : '#e2e8f0' };
 }
 
-function updateChartThemes(theme) {
-    if (!featureChartInstance || !distChartInstance) return;
+function initCharts() {
+    const priceNote = document.getElementById('sale-price-note');
+    if (typeof Chart === 'undefined') {
+        priceNote.textContent = 'Charts unavailable.';
+        return;
+    }
+    const { text } = chartColors();
+    Chart.defaults.color = text;
+    Chart.defaults.font.family = "'Inter', sans-serif";
 
-    const textColor = theme === 'dark' ? '#94a3b8' : '#64748b';
-    const gridColor = theme === 'dark' ? '#334155' : '#e2e8f0';
+    const labels = ['Area', 'Bedrooms', 'Bathrooms', ...ML_MODEL.encoder_categories];
+    const magnitudes = ML_MODEL.coefficients.map(Math.abs);
+    const largest = Math.max(...magnitudes);
+    coefficientChartInstance = new Chart(document.getElementById('coefficientChart'), {
+        type: 'bar',
+        data: {
+            labels,
+            datasets: [{
+                label: 'Absolute coefficient / largest',
+                data: magnitudes.map(value => largest ? value / largest : 0),
+                backgroundColor: 'rgba(147, 51, 234, 0.7)',
+                borderRadius: 4
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { x: { min: 0, max: 1 }, y: { grid: { display: false } } }
+        }
+    });
+    updateChartThemes();
+    showSalePriceChart(priceNote);
+}
 
-    Chart.defaults.color = textColor;
+async function showSalePriceChart(note) {
+    try {
+        const response = await fetch('ames-sale-prices.json');
+        if (!response.ok) throw new Error('Sale prices failed to load');
+        const prices = await response.json();
+        if (!Array.isArray(prices) || !prices.length || prices.some(p => !Number.isFinite(p) || p <= 0)) {
+            throw new Error('No usable sale prices');
+        }
+        const binWidth = 50000;
+        const lowest = Math.floor(Math.min(...prices) / binWidth) * binWidth;
+        const highest = Math.floor(Math.max(...prices) / binWidth) * binWidth;
+        const counts = Array((highest - lowest) / binWidth + 1).fill(0);
+        prices.forEach(p => counts[Math.floor((p - lowest) / binWidth)]++);
+        const labels = counts.map((_, i) => `$${(lowest + i * binWidth) / 1000}k`);
+        const panel = document.getElementById('sale-price-panel');
+        panel.hidden = false;
+        salePriceChartInstance = new Chart(document.getElementById('salePriceChart'), {
+            type: 'bar',
+            data: {
+                labels,
+                datasets: [{ label: 'Recorded sales', data: counts, backgroundColor: 'rgba(59, 130, 246, 0.65)' }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+        note.textContent = `All ${prices.length.toLocaleString('en-US')} sales in the repository's Ames Housing dataset, including training and holdout rows. Each label is the start of a $50,000 band.`;
+        updateChartThemes();
+    } catch {
+        document.getElementById('sale-price-panel').hidden = true;
+        note.textContent = 'Historical sale prices unavailable.';
+    }
+}
 
-    [featureChartInstance, distChartInstance].forEach(chart => {
-        chart.options.scales.x.grid.color = gridColor;
-        chart.options.scales.y.grid.color = gridColor;
+function updateChartThemes() {
+    const { text, grid } = chartColors();
+    [coefficientChartInstance, salePriceChartInstance].filter(Boolean).forEach(chart => {
+        Object.values(chart.options.scales).forEach(axis => {
+            axis.grid.color = grid;
+            axis.ticks.color = text;
+        });
         chart.update();
     });
 }

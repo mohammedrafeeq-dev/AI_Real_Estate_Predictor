@@ -3,7 +3,7 @@
   <p><strong>An educational home-price estimator that runs an exported linear regression model in the browser.</strong></p>
 
   <p>
-    <a href="https://ai-real-estate-predictior.netlify.app" target="_blank"><img src="https://img.shields.io/badge/Live_Demo-00C7B7?style=for-the-badge&logo=netlify&logoColor=white" alt="Live Demo"></a>
+    <a href="https://rafeeq-real-estate-predictor.vercel.app/" target="_blank"><img src="https://img.shields.io/badge/Live_Demo-00C7B7?style=for-the-badge&logo=netlify&logoColor=white" alt="Live Demo"></a>
     <a href="https://youtu.be/PfcptNP0IUg?si=znZOxlKXJpP9L7Zt" target="_blank"><img src="https://img.shields.io/badge/YouTube_Overview-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="YouTube"></a>
   </p>
 </div>
@@ -79,7 +79,7 @@ AI_Real_Estate_Predictor/
 ## 🚀 Getting Started
 
 ### Access the App
-Simply visit the **[Live Demo](https://ai-real-estate-predictior.netlify.app)** to use the platform immediately. 
+Simply visit the **[Live Demo](https://rafeeq-real-estate-predictor.vercel.app/)** to use the platform immediately. 
 
 ### Running Locally
 To test the web application locally without running the ML pipeline:
